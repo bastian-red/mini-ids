@@ -145,7 +145,8 @@ def main(argv: list[str] | None = None) -> None:
     conf, rows, ml_detector = run_ml(args.seed)
     results["ml_anomaly"] = conf
     all_rows += [{"category": "ml_anomaly", **r} for r in rows]
-    ml_detector.save()  # persist the trained model for `--enable-ml` runtime use
+    ml_detector.save()  # persist the trained model (+ .sha256 sidecar) for `--enable-ml` runtime use
+    integrity_ok = _check_model_integrity(ml_detector)
 
     out_path = Path(__file__).parent / "corpus" / "dataset.jsonl"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -165,8 +166,38 @@ def main(argv: list[str] | None = None) -> None:
             ok = False
             print(f"  GATE FAILED: {name} precision={conf['precision']:.2f} (min {p_min}) recall={conf['recall']:.2f} (min {r_min})")
 
+    print(f"model integrity: {'ok' if integrity_ok else 'FAILED'}")
+    ok = ok and integrity_ok
+
     print(f"\nWrote {len(all_rows)} scored rows to {out_path}")
     sys.exit(0 if ok else 1)
+
+
+def _check_model_integrity(detector) -> bool:
+    """Gate: the persisted model must reload through the checksum, and a tampered copy must not."""
+    import shutil
+    import tempfile
+
+    from detectors.ml_anomaly import MLAnomalyDetector, ModelIntegrityError, checksum_path
+
+    src = Path(detector.cfg.model_path)
+    try:
+        MLAnomalyDetector(detector.cfg).load()
+    except Exception as exc:  # noqa: BLE001 - report any reload failure as a gate failure
+        print(f"  GATE FAILED: saved model does not reload: {exc}")
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / src.name
+        shutil.copy(src, copy)
+        shutil.copy(checksum_path(src), checksum_path(copy))
+        with copy.open("ab") as fh:
+            fh.write(b"tampered")
+        try:
+            MLAnomalyDetector(detector.cfg).load(str(copy))
+        except ModelIntegrityError:
+            return True
+    print("  GATE FAILED: tampered model was accepted")
+    return False
 
 
 if __name__ == "__main__":

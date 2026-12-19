@@ -21,6 +21,12 @@ def _maybe_launch_dashboard(args, engine, store, rules):
     if not getattr(args, "dashboard", False):
         return None
     from dashboard.app import DashboardApp
+    from dashboard.security import run_kwargs
+
+    try:
+        run_kwargs(args.dashboard_host)  # fail fast here, not inside the daemon thread
+    except ValueError as exc:
+        sys.exit(f"error: {exc}")
 
     dash = DashboardApp(store=store, rules=rules)
     engine.on_alert = dash.on_alert

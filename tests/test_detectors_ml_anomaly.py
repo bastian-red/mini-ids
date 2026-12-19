@@ -1,6 +1,8 @@
+import pytest
+
 from core.config import MLConfig
 from core.models import Flow
-from detectors.ml_anomaly import MLAnomalyDetector, flow_features
+from detectors.ml_anomaly import MLAnomalyDetector, ModelIntegrityError, checksum_path, flow_features
 
 
 def _flow(duration, packets, byte_count, syn_count=0, flag_diversity=1, src="10.0.0.5", dst="10.0.0.1", dport=443):
@@ -72,3 +74,57 @@ def test_flow_features_shape():
     features = flow_features(flow)
     assert len(features) == 6
     assert features[1] == 5.0
+
+
+def _saved_model(tmp_path):
+    detector = MLAnomalyDetector(MLConfig(contamination=0.02))
+    detector.train(_train_flows())
+    path = tmp_path / "model.joblib"
+    detector.save(str(path))
+    return path
+
+
+def test_save_writes_checksum_sidecar(tmp_path):
+    import hashlib
+
+    path = _saved_model(tmp_path)
+    sidecar = checksum_path(path)
+    assert sidecar.read_text().strip() == hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_load_rejects_tampered_model_without_unpickling(tmp_path, monkeypatch):
+    import joblib
+
+    path = _saved_model(tmp_path)
+    with path.open("ab") as fh:
+        fh.write(b"tampered")
+    calls = []
+    monkeypatch.setattr(joblib, "load", lambda *a, **k: calls.append(a))
+    with pytest.raises(ModelIntegrityError):
+        MLAnomalyDetector(MLConfig()).load(str(path))
+    assert calls == []
+
+
+def test_load_rejects_missing_checksum(tmp_path):
+    path = _saved_model(tmp_path)
+    checksum_path(path).unlink()
+    with pytest.raises(ModelIntegrityError):
+        MLAnomalyDetector(MLConfig()).load(str(path))
+
+
+def test_load_uses_pinned_checksum_over_sidecar(tmp_path):
+    path = _saved_model(tmp_path)
+    checksum_path(path).unlink()
+    import hashlib
+
+    pinned = hashlib.sha256(path.read_bytes()).hexdigest()
+    detector = MLAnomalyDetector(MLConfig(model_sha256=pinned))
+    detector.load(str(path))
+    assert detector.model is not None
+    with pytest.raises(ModelIntegrityError):
+        MLAnomalyDetector(MLConfig(model_sha256="0" * 64)).load(str(path))
+
+
+def test_load_missing_file_raises_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        MLAnomalyDetector(MLConfig()).load(str(tmp_path / "absent.joblib"))

@@ -7,3 +7,4 @@ docs/
 data/
 evals/corpus/dataset.jsonl
 storage/models/*.joblib
+storage/models/*.sha256

@@ -18,6 +18,8 @@ from flask_socketio import SocketIO
 from core.models import Alert
 from rules.schema import Rule
 
+from dashboard.security import allowed_origins, resolve_secret_key, run_kwargs
+
 _ROOT = Path(__file__).resolve().parent
 
 
@@ -30,7 +32,8 @@ class DashboardApp:
             template_folder=str(_ROOT / "templates"),
             static_folder=str(_ROOT / "static"),
         )
-        self.socketio = SocketIO(self.app, async_mode="threading", cors_allowed_origins="*")
+        self.app.config["SECRET_KEY"] = resolve_secret_key()
+        self.socketio = SocketIO(self.app, async_mode="threading", cors_allowed_origins=allowed_origins())
         self._lock = threading.Lock()
         self._pending_alerts: list[dict] = []
         self._setup_routes()
@@ -83,4 +86,4 @@ class DashboardApp:
                 return jsonify([])
 
     def run(self, host: str = "127.0.0.1", port: int = 5000, debug: bool = False) -> None:
-        self.socketio.run(self.app, host=host, port=port, debug=debug, allow_unsafe_werkzeug=True)
+        self.socketio.run(self.app, host=host, port=port, debug=debug, **run_kwargs(host))

@@ -78,6 +78,10 @@ python cli.py stats --db-path data/mini_ids.db
 sudo python cli.py sniff --iface lo --enable-ml
 ```
 
+**Model integrity.** joblib files are pickles, and unpickling runs code. Saving a model also writes `storage/models/isolation_forest.joblib.sha256`; loading recomputes the digest and refuses to deserialize on a mismatch or a missing checksum (the ML detector is then disabled with a warning). To pin a known digest instead of trusting the sidecar, set `MLConfig.model_sha256`. Only load models you trained yourself.
+
+**Dashboard hardening.** The Socket.IO dashboard accepts same-origin connections only (add explicit origins with `DASHBOARD_ORIGINS=http://host:port,...`; `*` is refused), takes `SECRET_KEY` from the environment (a random per-process key otherwise), and refuses a non-loopback `--dashboard-host` unless `DASHBOARD_ALLOW_REMOTE=1` is set.
+
 Alert sinks are configured with flags or environment variables: `--webhook-url` / `MINI_IDS_WEBHOOK_URL`, `--smtp-host` / `MINI_IDS_SMTP_HOST` (+ `--smtp-user`, `--smtp-password`, `--email-from`, `--email-to`). Unconfigured sinks are simply not registered - no dead connections, no startup errors.
 
 ### Web dashboard

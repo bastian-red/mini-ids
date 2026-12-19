@@ -5,6 +5,7 @@ into one :class:`engine.pipeline.IDSEngine`, importable standalone or from
 
 from __future__ import annotations
 
+import sys
 import time
 from typing import Callable, Optional
 
@@ -17,7 +18,7 @@ from core.config import IDSConfig, add_run_arguments, build_config  # noqa: F401
 from core.models import Alert, PacketRecord
 from detectors.brute_force import BruteForceDetector
 from detectors.exfil import ExfilDetector
-from detectors.ml_anomaly import MLAnomalyDetector
+from detectors.ml_anomaly import MLAnomalyDetector, ModelIntegrityError
 from detectors.port_scan import PortScanDetector
 from engine.flows import FlowTable
 from engine.pipeline import IDSEngine
@@ -48,8 +49,11 @@ def build_engine(
         ml = MLAnomalyDetector(config.ml)
         try:
             ml.load()
-        except Exception:
+        except FileNotFoundError:
             ml = None  # no trained model on disk yet - run `python -m evals.run_detection` to train one
+        except ModelIntegrityError as exc:
+            print(f"warning: ML detector disabled: {exc}", file=sys.stderr)
+            ml = None
 
     dispatcher = AlertDispatcher(config.alerts, clock=clock)
     if config.alerts.console_enabled:

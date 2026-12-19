@@ -55,6 +55,8 @@ class MLConfig:
     enabled: bool = False
     contamination: float = 0.01
     model_path: str = "storage/models/isolation_forest.joblib"
+    # Optional pinned sha256 of the model; when empty, the <model>.sha256 sidecar is used.
+    model_sha256: str = ""
     min_flow_packets: int = 2
     cooldown: float = 60.0
 
