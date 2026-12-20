@@ -27,6 +27,9 @@ from rules.parser import parse_dir
 from storage.store import IDSStore
 
 
+_RETRAIN_HINT = "Train and checksum a fresh model with: python -m evals.run_detection"
+
+
 def build_engine(
     config: IDSConfig,
     on_packet: Optional[Callable[[PacketRecord], None]] = None,
@@ -50,9 +53,13 @@ def build_engine(
         try:
             ml.load()
         except FileNotFoundError:
-            ml = None  # no trained model on disk yet - run `python -m evals.run_detection` to train one
+            print(
+                f"warning: ML detector disabled: no model at {config.ml.model_path}. {_RETRAIN_HINT}",
+                file=sys.stderr,
+            )
+            ml = None
         except ModelIntegrityError as exc:
-            print(f"warning: ML detector disabled: {exc}", file=sys.stderr)
+            print(f"warning: ML detector disabled: {exc}. {_RETRAIN_HINT}", file=sys.stderr)
             ml = None
 
     dispatcher = AlertDispatcher(config.alerts, clock=clock)

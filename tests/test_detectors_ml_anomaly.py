@@ -128,3 +128,32 @@ def test_load_uses_pinned_checksum_over_sidecar(tmp_path):
 def test_load_missing_file_raises_file_not_found(tmp_path):
     with pytest.raises(FileNotFoundError):
         MLAnomalyDetector(MLConfig()).load(str(tmp_path / "absent.joblib"))
+
+
+def _ml_config(tmp_path, model_path):
+    from core.config import IDSConfig
+
+    config = IDSConfig(db_path=str(tmp_path / "ids.db"))
+    config.ml = MLConfig(enabled=True, model_path=str(model_path))
+    return config
+
+
+def test_build_engine_warns_with_retrain_hint_on_missing_model(tmp_path, capsys):
+    from mini_ids import build_engine
+
+    build_engine(_ml_config(tmp_path, tmp_path / "absent.joblib"))
+    err = capsys.readouterr().err
+    assert "ML detector disabled: no model at" in err
+    assert "python -m evals.run_detection" in err
+
+
+def test_build_engine_warns_with_retrain_hint_on_tampered_model(tmp_path, capsys):
+    from mini_ids import build_engine
+
+    path = _saved_model(tmp_path)
+    with path.open("ab") as fh:
+        fh.write(b"tampered")
+    build_engine(_ml_config(tmp_path, path))
+    err = capsys.readouterr().err
+    assert "sha256 mismatch" in err
+    assert "python -m evals.run_detection" in err
