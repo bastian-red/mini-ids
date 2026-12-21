@@ -14,8 +14,13 @@ from scapy.packet import Packet
 from offensive.guard import require_lab_target
 
 
-def build_attempt_packets(target_ip: str, port: int, attempts: int, src_port_start: int = 50000) -> list[Packet]:
-    return [IP(dst=target_ip) / TCP(sport=src_port_start + i, dport=port, flags="S") for i in range(attempts)]
+def build_attempt_packets(
+    target_ip: str, port: int, attempts: int, src_port_start: int = 50000
+) -> list[Packet]:
+    return [
+        IP(dst=target_ip) / TCP(sport=src_port_start + i, dport=port, flags="S")
+        for i in range(attempts)
+    ]
 
 
 def simulate(
@@ -36,7 +41,8 @@ def simulate(
     if send_fn is None:
         from scapy.sendrecv import send as scapy_send
 
-        send_fn = lambda pkt: scapy_send(pkt, verbose=False)
+        def send_fn(pkt):
+            return scapy_send(pkt, verbose=False)
 
     count = 0
     for pkt in build_attempt_packets(target_ip, port, attempts):

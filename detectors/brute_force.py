@@ -13,7 +13,9 @@ from core.models import Alert, PacketRecord
 
 
 class BruteForceDetector:
-    def __init__(self, config: Optional[BruteForceConfig] = None, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, config: Optional[BruteForceConfig] = None, clock: Callable[[], float] = time.time
+    ):
         self.cfg = config or BruteForceConfig()
         self._clock = clock
         self._events: dict[tuple, deque] = defaultdict(deque)
@@ -42,4 +44,12 @@ class BruteForceDetector:
         self._last_alert[key] = now
 
         detail = f"{len(events)} connection attempts to {pkt.dst}:{pkt.dport} from {pkt.src} in {self.cfg.window_seconds:.0f}s"
-        return Alert(kind="brute_force", severity="medium", src=pkt.src, dst=pkt.dst, detail=detail, ts=now, score=float(len(events)))
+        return Alert(
+            kind="brute_force",
+            severity="medium",
+            src=pkt.src,
+            dst=pkt.dst,
+            detail=detail,
+            ts=now,
+            score=float(len(events)),
+        )

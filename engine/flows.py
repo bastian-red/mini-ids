@@ -32,7 +32,14 @@ class FlowTable:
         key = (pkt.proto, pkt.src, pkt.sport, pkt.dst, pkt.dport)
         flow = self._flows.get(key)
         if flow is None:
-            flow = Flow(proto=pkt.proto, src=pkt.src, sport=pkt.sport, dst=pkt.dst, dport=pkt.dport, start_ts=pkt.ts)
+            flow = Flow(
+                proto=pkt.proto,
+                src=pkt.src,
+                sport=pkt.sport,
+                dst=pkt.dst,
+                dport=pkt.dport,
+                start_ts=pkt.ts,
+            )
             self._flows[key] = flow
         flow.packet_count += 1
         flow.byte_count += pkt.length

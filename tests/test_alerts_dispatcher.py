@@ -1,6 +1,6 @@
+from alerts.dispatcher import AlertDispatcher
 from core.config import AlertConfig
 from core.models import Alert
-from alerts.dispatcher import AlertDispatcher
 
 
 def _alert(kind="port_scan", src="10.0.0.5", dst="", sid=None, ts=0.0):
@@ -9,7 +9,9 @@ def _alert(kind="port_scan", src="10.0.0.5", dst="", sid=None, ts=0.0):
 
 def test_dispatch_calls_all_sinks():
     received = []
-    dispatcher = AlertDispatcher(AlertConfig(default_cooldown=0.0), sinks=[received.append, received.append])
+    dispatcher = AlertDispatcher(
+        AlertConfig(default_cooldown=0.0), sinks=[received.append, received.append]
+    )
     ok = dispatcher.dispatch(_alert(), now=0.0)
     assert ok is True
     assert len(received) == 2

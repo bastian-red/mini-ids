@@ -3,7 +3,17 @@ from engine.flows import FlowTable
 
 
 def _pkt(ts, src="10.0.0.1", dst="10.0.0.2", sport=1000, dport=80, flags="S", length=60):
-    return PacketRecord(no=0, ts=ts, length=length, proto="TCP", src=src, dst=dst, sport=sport, dport=dport, tcp_flags=flags)
+    return PacketRecord(
+        no=0,
+        ts=ts,
+        length=length,
+        proto="TCP",
+        src=src,
+        dst=dst,
+        sport=sport,
+        dport=dport,
+        tcp_flags=flags,
+    )
 
 
 def test_flow_aggregates_packets_in_same_5_tuple():

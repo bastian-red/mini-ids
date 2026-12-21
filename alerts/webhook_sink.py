@@ -11,10 +11,11 @@ from core.models import Alert
 def make_webhook_sink(config: AlertConfig) -> Optional[Callable[[Alert], None]]:
     if not config.webhook_url:
         return None
+    url = config.webhook_url  # narrowed to str for the closure
 
     def sink(alert: Alert) -> None:
         import requests
 
-        requests.post(config.webhook_url, json=alert.to_dict(), timeout=config.webhook_timeout)
+        requests.post(url, json=alert.to_dict(), timeout=config.webhook_timeout)
 
     return sink

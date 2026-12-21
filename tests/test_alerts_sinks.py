@@ -11,7 +11,16 @@ from core.models import Alert
 
 
 def _alert():
-    return Alert(kind="port_scan", severity="high", src="10.0.0.5", dst="10.0.0.1", detail="detail", ts=1234.5, sid=1000010, score=3.0)
+    return Alert(
+        kind="port_scan",
+        severity="high",
+        src="10.0.0.5",
+        dst="10.0.0.1",
+        detail="detail",
+        ts=1234.5,
+        sid=1000010,
+        score=3.0,
+    )
 
 
 def test_log_sink_appends_jsonl(tmp_path):
@@ -102,7 +111,9 @@ def test_webhook_sink_is_none_when_unconfigured():
 
 @responses.activate
 def test_webhook_sink_posts_json():
-    responses.add(responses.POST, "https://hooks.example.test/mini-ids", json={"ok": True}, status=200)
+    responses.add(
+        responses.POST, "https://hooks.example.test/mini-ids", json={"ok": True}, status=200
+    )
     config = AlertConfig(webhook_url="https://hooks.example.test/mini-ids")
     sink = make_webhook_sink(config)
     assert sink is not None

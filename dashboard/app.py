@@ -16,9 +16,8 @@ from flask import Flask, jsonify, render_template, request
 from flask_socketio import SocketIO
 
 from core.models import Alert
-from rules.schema import Rule
-
 from dashboard.security import allowed_origins, resolve_secret_key, run_kwargs
+from rules.schema import Rule
 
 _ROOT = Path(__file__).resolve().parent
 
@@ -33,7 +32,9 @@ class DashboardApp:
             static_folder=str(_ROOT / "static"),
         )
         self.app.config["SECRET_KEY"] = resolve_secret_key()
-        self.socketio = SocketIO(self.app, async_mode="threading", cors_allowed_origins=allowed_origins())
+        self.socketio = SocketIO(
+            self.app, async_mode="threading", cors_allowed_origins=allowed_origins()
+        )
         self._lock = threading.Lock()
         self._pending_alerts: list[dict] = []
         self._setup_routes()
@@ -73,7 +74,10 @@ class DashboardApp:
         @app.route("/api/rules")
         def api_rules():
             return jsonify(
-                [{"sid": r.sid, "msg": r.msg, "severity": r.severity, "proto": r.proto} for r in self.rules]
+                [
+                    {"sid": r.sid, "msg": r.msg, "severity": r.severity, "proto": r.proto}
+                    for r in self.rules
+                ]
             )
 
         @app.route("/api/interfaces")

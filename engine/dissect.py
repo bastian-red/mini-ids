@@ -8,18 +8,27 @@ from __future__ import annotations
 
 import time
 
-from scapy.packet import Packet
-from scapy.layers.l2 import Ether, ARP
-from scapy.layers.inet import IP, TCP, UDP, ICMP
-from scapy.layers.inet6 import IPv6
 from scapy.layers.dns import DNS
-from scapy.packet import Raw
+from scapy.layers.inet import ICMP, IP, TCP, UDP
+from scapy.layers.inet6 import IPv6
+from scapy.layers.l2 import ARP, Ether
+from scapy.packet import Packet, Raw
 
 from core.models import PacketRecord
 
 _HTTP_METHODS = (b"GET ", b"POST ", b"PUT ", b"DELETE ", b"HEAD ", b"OPTIONS ", b"PATCH ")
 
-_QTYPES = {1: "A", 2: "NS", 5: "CNAME", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 10: "NULL"}
+_QTYPES = {
+    1: "A",
+    2: "NS",
+    5: "CNAME",
+    12: "PTR",
+    15: "MX",
+    16: "TXT",
+    28: "AAAA",
+    33: "SRV",
+    10: "NULL",
+}
 
 
 def _tcp_flags_str(flags) -> str:
@@ -30,12 +39,16 @@ def _tcp_flags_str(flags) -> str:
 
 
 def _layer_names(pkt: Packet) -> list[str]:
-    names = []
-    layer = pkt
+    names: list[str] = []
+    layer: Packet | None = pkt
     seen = 0
     while layer is not None and seen < 16:
         names.append(layer.__class__.__name__)
-        layer = layer.payload if layer.payload and layer.payload.__class__.__name__ != "NoPayload" else None
+        layer = (
+            layer.payload
+            if layer.payload and layer.payload.__class__.__name__ != "NoPayload"
+            else None
+        )
         seen += 1
     return names
 
@@ -43,7 +56,9 @@ def _layer_names(pkt: Packet) -> list[str]:
 def _detect_http(payload: bytes) -> tuple[str, str]:
     method, host = "", ""
     try:
-        if payload[:8].upper().startswith(_HTTP_METHODS) or any(payload.startswith(m) for m in _HTTP_METHODS):
+        if payload[:8].upper().startswith(_HTTP_METHODS) or any(
+            payload.startswith(m) for m in _HTTP_METHODS
+        ):
             first_line = payload.split(b"\r\n", 1)[0]
             parts = first_line.split(b" ")
             if parts:
@@ -128,7 +143,11 @@ def dissect(pkt: Packet, no: int = 0, ts: float | None = None) -> PacketRecord:
             question = dns.qd[0] if dns.qd else None
             if question is not None:
                 qname = question.qname
-                rec.dns_qname = qname.decode("ascii", errors="ignore").rstrip(".") if isinstance(qname, bytes) else str(qname).rstrip(".")
+                rec.dns_qname = (
+                    qname.decode("ascii", errors="ignore").rstrip(".")
+                    if isinstance(qname, bytes)
+                    else str(qname).rstrip(".")
+                )
                 rec.dns_qtype = _QTYPES.get(int(question.qtype), str(question.qtype))
             rec.info = f"DNS {'response' if rec.dns_qr else 'query'} {rec.dns_qname}"
     except Exception:

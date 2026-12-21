@@ -31,10 +31,14 @@ def _maybe_launch_dashboard(args, engine, store, rules):
     dash = DashboardApp(store=store, rules=rules)
     engine.on_alert = dash.on_alert
     thread = threading.Thread(
-        target=dash.run, kwargs={"host": args.dashboard_host, "port": args.dashboard_port}, daemon=True
+        target=dash.run,
+        kwargs={"host": args.dashboard_host, "port": args.dashboard_port},
+        daemon=True,
     )
     thread.start()
-    print(f"Dashboard running at http://{args.dashboard_host}:{args.dashboard_port}", file=sys.stderr)
+    print(
+        f"Dashboard running at http://{args.dashboard_host}:{args.dashboard_port}", file=sys.stderr
+    )
     return dash
 
 
@@ -46,9 +50,14 @@ def _cmd_sniff(args) -> None:
     engine, store, rules = build_engine(config)
     _maybe_launch_dashboard(args, engine, store, rules)
 
-    capture = LiveCapture(engine.process, iface=config.capture.iface, bpf_filter=config.capture.bpf_filter)
+    capture = LiveCapture(
+        engine.process, iface=config.capture.iface, bpf_filter=config.capture.bpf_filter
+    )
     capture.start()
-    print(f"Sniffing on {config.capture.iface or 'default interface'}... Ctrl+C to stop", file=sys.stderr)
+    print(
+        f"Sniffing on {config.capture.iface or 'default interface'}... Ctrl+C to stop",
+        file=sys.stderr,
+    )
     try:
         while True:
             time.sleep(1)
@@ -147,7 +156,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_port_scan.add_argument("--i-understand-lab", dest="override", action="store_true")
     p_port_scan.set_defaults(func=_cmd_attack_port_scan)
 
-    p_brute = attack_sub.add_parser("brute-force", help="Generate repeated connection-attempt traffic")
+    p_brute = attack_sub.add_parser(
+        "brute-force", help="Generate repeated connection-attempt traffic"
+    )
     p_brute.add_argument("--target-ip", required=True)
     p_brute.add_argument("--port", type=int, default=22)
     p_brute.add_argument("--attempts", type=int, default=8)

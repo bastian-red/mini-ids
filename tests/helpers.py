@@ -19,7 +19,9 @@ def eth() -> Ether:
     return Ether(src=_SRC_MAC, dst=_DST_MAC)
 
 
-def tcp_packet(src: str, dst: str, sport: int, dport: int, flags: str = "S", payload: bytes = b"") -> Packet:
+def tcp_packet(
+    src: str, dst: str, sport: int, dport: int, flags: str = "S", payload: bytes = b""
+) -> Packet:
     pkt = eth() / IP(src=src, dst=dst) / TCP(sport=sport, dport=dport, flags=flags)
     if payload:
         pkt = pkt / Raw(load=payload)
@@ -34,7 +36,12 @@ def udp_packet(src: str, dst: str, sport: int, dport: int, payload: bytes = b"")
 
 
 def dns_query_packet(src: str, dst: str, qname: str, qtype: int = 1, sport: int = 53000) -> Packet:
-    return eth() / IP(src=src, dst=dst) / UDP(sport=sport, dport=53) / DNS(qr=0, qd=DNSQR(qname=qname, qtype=qtype))
+    return (
+        eth()
+        / IP(src=src, dst=dst)
+        / UDP(sport=sport, dport=53)
+        / DNS(qr=0, qd=DNSQR(qname=qname, qtype=qtype))
+    )
 
 
 def arp_packet(psrc: str, pdst: str, hwsrc: str = _SRC_MAC, op: int = 1) -> Packet:

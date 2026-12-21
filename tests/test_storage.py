@@ -3,11 +3,28 @@ from storage.store import IDSStore
 
 
 def _alert(kind="port_scan", severity="high", src="10.0.0.5"):
-    return Alert(kind=kind, severity=severity, src=src, dst="10.0.0.1", detail="detail", ts=1.0, sid=1000010, score=2.0)
+    return Alert(
+        kind=kind,
+        severity=severity,
+        src=src,
+        dst="10.0.0.1",
+        detail="detail",
+        ts=1.0,
+        sid=1000010,
+        score=2.0,
+    )
 
 
 def _flow():
-    flow = Flow(proto="TCP", src="10.0.0.5", sport=40000, dst="10.0.0.1", dport=22, start_ts=0.0, last_ts=5.0)
+    flow = Flow(
+        proto="TCP",
+        src="10.0.0.5",
+        sport=40000,
+        dst="10.0.0.1",
+        dport=22,
+        start_ts=0.0,
+        last_ts=5.0,
+    )
     flow.packet_count = 10
     flow.byte_count = 600
     flow.flags_seen = {"S", "SA"}

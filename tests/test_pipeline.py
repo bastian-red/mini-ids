@@ -23,8 +23,12 @@ def _build_engine(tmp_path, clock):
     engine = IDSEngine(
         rule_matcher=RuleMatcher(rules, clock=clock),
         flow_table=flow_table,
-        port_scan=PortScanDetector(PortScanConfig(window_seconds=10.0, port_threshold=5, cooldown=30.0), clock=clock),
-        brute_force=BruteForceDetector(BruteForceConfig(window_seconds=60.0, attempt_threshold=4, cooldown=60.0), clock=clock),
+        port_scan=PortScanDetector(
+            PortScanConfig(window_seconds=10.0, port_threshold=5, cooldown=30.0), clock=clock
+        ),
+        brute_force=BruteForceDetector(
+            BruteForceConfig(window_seconds=60.0, attempt_threshold=4, cooldown=60.0), clock=clock
+        ),
         exfil=ExfilDetector(ExfilConfig(), clock=clock),
         store=store,
         clock=clock,
@@ -70,7 +74,9 @@ def test_benign_traffic_produces_no_alerts(tmp_path):
 
     for i in range(3):
         clock.t = i * 5.0
-        engine.process(tcp_packet("192.168.1.10", "93.184.216.34", 51000 + i, [80, 443, 8443][i], flags="S"))
+        engine.process(
+            tcp_packet("192.168.1.10", "93.184.216.34", 51000 + i, [80, 443, 8443][i], flags="S")
+        )
 
     assert store.recent_alerts() == []
 

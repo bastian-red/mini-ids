@@ -44,7 +44,15 @@ def _confusion(labels: dict[str, bool], predicted_positive: set[str]) -> tuple[d
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": precision, "recall": recall, "f1": f1}, rows
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }, rows
 
 
 def run_port_scan(seed: int) -> tuple[dict, list[dict]]:
@@ -99,12 +107,26 @@ def run_ml(seed: int) -> tuple[dict, list[dict], MLAnomalyDetector]:
             fp += 1
         else:
             tn += 1
-        rows.append({"case": f"{flow.src}->{flow.dst}:{flow.dport}", "label": label, "predicted": pred})
+        rows.append(
+            {"case": f"{flow.src}->{flow.dst}:{flow.dport}", "label": label, "predicted": pred}
+        )
 
     precision = tp / (tp + fp) if (tp + fp) else 1.0
     recall = tp / (tp + fn) if (tp + fn) else 1.0
     f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": precision, "recall": recall, "f1": f1}, rows, detector
+    return (
+        {
+            "tp": tp,
+            "fp": fp,
+            "tn": tn,
+            "fn": fn,
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+        },
+        rows,
+        detector,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -154,7 +176,9 @@ def main(argv: list[str] | None = None) -> None:
         for row in all_rows:
             f.write(json.dumps(row) + "\n")
 
-    print(f"{'category':<14}{'precision':>10}{'recall':>10}{'f1':>8}{'tp':>6}{'fp':>6}{'tn':>6}{'fn':>6}")
+    print(
+        f"{'category':<14}{'precision':>10}{'recall':>10}{'f1':>8}{'tp':>6}{'fp':>6}{'tn':>6}{'fn':>6}"
+    )
     ok = True
     for name, conf in results.items():
         p_min, r_min = thresholds[name]
@@ -164,7 +188,9 @@ def main(argv: list[str] | None = None) -> None:
         )
         if conf["precision"] < p_min or conf["recall"] < r_min:
             ok = False
-            print(f"  GATE FAILED: {name} precision={conf['precision']:.2f} (min {p_min}) recall={conf['recall']:.2f} (min {r_min})")
+            print(
+                f"  GATE FAILED: {name} precision={conf['precision']:.2f} (min {p_min}) recall={conf['recall']:.2f} (min {r_min})"
+            )
 
     print(f"model integrity: {'ok' if integrity_ok else 'FAILED'}")
     ok = ok and integrity_ok

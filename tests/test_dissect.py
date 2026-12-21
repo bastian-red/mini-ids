@@ -40,7 +40,9 @@ def test_dissect_arp():
 
 
 def test_dissect_http_basic_auth():
-    payload = b"GET /secret HTTP/1.1\r\nHost: example.org\r\nAuthorization: Basic dXNlcjpwYXNz\r\n\r\n"
+    payload = (
+        b"GET /secret HTTP/1.1\r\nHost: example.org\r\nAuthorization: Basic dXNlcjpwYXNz\r\n\r\n"
+    )
     pkt = tcp_packet("10.0.0.5", "10.0.0.1", 40000, 80, flags="PA", payload=payload)
     rec = dissect(pkt, no=1)
     assert rec.proto == "HTTP"

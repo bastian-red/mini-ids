@@ -10,7 +10,6 @@ import json
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Optional
 
 from core.models import Alert, Flow
 
@@ -61,7 +60,16 @@ class IDSStore:
         with self._lock:
             self._conn.execute(
                 "INSERT INTO alerts (ts, kind, severity, src, dst, sid, score, detail) VALUES (?,?,?,?,?,?,?,?)",
-                (alert.ts, alert.kind, alert.severity, alert.src, alert.dst, alert.sid, alert.score, alert.detail),
+                (
+                    alert.ts,
+                    alert.kind,
+                    alert.severity,
+                    alert.src,
+                    alert.dst,
+                    alert.sid,
+                    alert.score,
+                    alert.detail,
+                ),
             )
             self._conn.commit()
 
@@ -92,7 +100,7 @@ class IDSStore:
                 (limit,),
             )
             cols = [c[0] for c in cur.description]
-            return [dict(zip(cols, row)) for row in cur.fetchall()]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
 
     def recent_flows(self, limit: int = 100) -> list[dict]:
         with self._lock:
@@ -102,13 +110,19 @@ class IDSStore:
                 (limit,),
             )
             cols = [c[0] for c in cur.description]
-            return [dict(zip(cols, row)) for row in cur.fetchall()]
+            return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
 
     def stats(self) -> dict:
         with self._lock:
             total_alerts = self._conn.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
-            by_kind = dict(self._conn.execute("SELECT kind, COUNT(*) FROM alerts GROUP BY kind").fetchall())
-            by_severity = dict(self._conn.execute("SELECT severity, COUNT(*) FROM alerts GROUP BY severity").fetchall())
+            by_kind = dict(
+                self._conn.execute("SELECT kind, COUNT(*) FROM alerts GROUP BY kind").fetchall()
+            )
+            by_severity = dict(
+                self._conn.execute(
+                    "SELECT severity, COUNT(*) FROM alerts GROUP BY severity"
+                ).fetchall()
+            )
             total_flows = self._conn.execute("SELECT COUNT(*) FROM flows").fetchone()[0]
             top_src = self._conn.execute(
                 "SELECT src, COUNT(*) as c FROM alerts GROUP BY src ORDER BY c DESC LIMIT 10"

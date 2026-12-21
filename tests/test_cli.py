@@ -1,6 +1,6 @@
 import json
 
-from cli import build_parser, _cmd_rules_list, _cmd_rules_validate, _cmd_stats
+from cli import _cmd_rules_list, _cmd_rules_validate, _cmd_stats, build_parser
 
 
 def test_parser_requires_a_command():
@@ -25,7 +25,9 @@ def test_replay_subcommand_requires_pcap_path():
 
 def test_attack_port_scan_requires_target():
     parser = build_parser()
-    args = parser.parse_args(["attack", "port-scan", "--target-ip", "127.0.0.1", "--i-understand-lab"])
+    args = parser.parse_args(
+        ["attack", "port-scan", "--target-ip", "127.0.0.1", "--i-understand-lab"]
+    )
     assert args.target_ip == "127.0.0.1"
     assert args.override is True
 

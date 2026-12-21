@@ -22,7 +22,14 @@ from typing import Optional
 from core.config import MLConfig
 from core.models import Alert, Flow
 
-FEATURE_NAMES = ["duration", "packet_count", "byte_count", "avg_packet_size", "syn_count", "flag_diversity"]
+FEATURE_NAMES = [
+    "duration",
+    "packet_count",
+    "byte_count",
+    "avg_packet_size",
+    "syn_count",
+    "flag_diversity",
+]
 
 
 def flow_features(flow: Flow) -> list[float]:
@@ -62,8 +69,11 @@ class MLAnomalyDetector:
         from sklearn.ensemble import IsolationForest
 
         X = [flow_features(f) for f in flows]
-        self.model = IsolationForest(contamination=self.cfg.contamination, random_state=42, n_estimators=200)
-        self.model.fit(X)
+        model = IsolationForest(
+            contamination=self.cfg.contamination, random_state=42, n_estimators=200
+        )
+        model.fit(X)
+        self.model = model
 
     def save(self, path: Optional[str] = None) -> None:
         import joblib
@@ -89,7 +99,9 @@ class MLAnomalyDetector:
             raise ModelIntegrityError(f"empty checksum for {target}")
         actual = _sha256(target)
         if actual != expected:
-            raise ModelIntegrityError(f"sha256 mismatch for {target}: expected {expected}, got {actual}")
+            raise ModelIntegrityError(
+                f"sha256 mismatch for {target}: expected {expected}, got {actual}"
+            )
         return target
 
     def load(self, path: Optional[str] = None) -> None:
@@ -115,5 +127,15 @@ class MLAnomalyDetector:
         self._last_alert[key] = now
 
         score = float(-self.model.score_samples(x)[0])
-        detail = f"Anomalous flow {flow.src}->{flow.dst}:{flow.dport} ({flow.proto}), score={score:.3f}"
-        return Alert(kind="ml_anomaly", severity="medium", src=flow.src, dst=flow.dst, detail=detail, ts=now, score=score)
+        detail = (
+            f"Anomalous flow {flow.src}->{flow.dst}:{flow.dport} ({flow.proto}), score={score:.3f}"
+        )
+        return Alert(
+            kind="ml_anomaly",
+            severity="medium",
+            src=flow.src,
+            dst=flow.dst,
+            detail=detail,
+            ts=now,
+            score=score,
+        )

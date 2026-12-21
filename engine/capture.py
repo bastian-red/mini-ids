@@ -9,9 +9,12 @@ keeps the whole detection stack unit-testable offline.
 from __future__ import annotations
 
 import time
-from typing import Callable, Optional
+from typing import TYPE_CHECKING, Callable, Optional
 
 from scapy.packet import Packet
+
+if TYPE_CHECKING:
+    from scapy.sendrecv import AsyncSniffer
 
 
 def list_interfaces() -> list[str]:
@@ -23,17 +26,23 @@ def list_interfaces() -> list[str]:
 class LiveCapture:
     """Non-blocking live capture backed by Scapy's :class:`AsyncSniffer`."""
 
-    def __init__(self, prn: Callable[[Packet], None], iface: Optional[str] = None, bpf_filter: Optional[str] = None):
+    def __init__(
+        self,
+        prn: Callable[[Packet], object],
+        iface: Optional[str] = None,
+        bpf_filter: Optional[str] = None,
+    ):
         self.prn = prn
         self.iface = iface
         self.bpf_filter = bpf_filter
-        self._sniffer = None
+        self._sniffer: AsyncSniffer | None = None
 
     def start(self) -> None:
         from scapy.sendrecv import AsyncSniffer
 
-        self._sniffer = AsyncSniffer(prn=self.prn, iface=self.iface, filter=self.bpf_filter, store=False)
-        self._sniffer.start()
+        sniffer = AsyncSniffer(prn=self.prn, iface=self.iface, filter=self.bpf_filter, store=False)
+        sniffer.start()
+        self._sniffer = sniffer
 
     def stop(self) -> None:
         if self._sniffer is not None:
@@ -41,7 +50,7 @@ class LiveCapture:
             self._sniffer = None
 
 
-def read_pcap(path: str, prn: Callable[[Packet], None], count: Optional[int] = None) -> int:
+def read_pcap(path: str, prn: Callable[[Packet], object], count: Optional[int] = None) -> int:
     """Stream every packet in a pcap file through ``prn``. Returns the count read."""
     from scapy.utils import PcapReader
 
@@ -57,7 +66,7 @@ def read_pcap(path: str, prn: Callable[[Packet], None], count: Optional[int] = N
 
 def replay_pcap(
     path: str,
-    prn: Callable[[Packet], None],
+    prn: Callable[[Packet], object],
     speed: float = 1.0,
     max_gap: float = 1.0,
     sleep_fn: Callable[[float], None] = time.sleep,

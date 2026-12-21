@@ -43,7 +43,9 @@ def split_domain(name: str) -> tuple[str, list[str]]:
 
 
 class ExfilDetector:
-    def __init__(self, config: Optional[ExfilConfig] = None, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, config: Optional[ExfilConfig] = None, clock: Callable[[], float] = time.time
+    ):
         self.cfg = config or ExfilConfig()
         self._clock = clock
         self._events: deque = deque()  # (ts, sld, subdomain, qtype)
@@ -88,4 +90,6 @@ class ExfilDetector:
         self._last_alert[sld] = now
 
         detail = f"{reason} for {sld} (score={score:.2f}, qtype={pkt.dns_qtype})"
-        return Alert(kind="exfil", severity="high", src=pkt.src, dst=sld, detail=detail, ts=now, score=score)
+        return Alert(
+            kind="exfil", severity="high", src=pkt.src, dst=sld, detail=detail, ts=now, score=score
+        )

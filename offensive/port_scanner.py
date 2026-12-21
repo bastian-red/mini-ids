@@ -38,7 +38,8 @@ def scan(
     if send_fn is None:
         from scapy.sendrecv import send as scapy_send
 
-        send_fn = lambda pkt: scapy_send(pkt, verbose=False)
+        def send_fn(pkt):
+            return scapy_send(pkt, verbose=False)
 
     count = 0
     for pkt in build_syn_packets(target_ip, ports):

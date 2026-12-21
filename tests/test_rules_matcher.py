@@ -4,7 +4,17 @@ from rules.parser import parse_rule
 
 
 def _pkt(**kwargs):
-    defaults = dict(no=0, ts=0.0, length=60, proto="TCP", src="10.0.0.5", dst="10.0.0.1", sport=1234, dport=80, tcp_flags="S")
+    defaults = dict(
+        no=0,
+        ts=0.0,
+        length=60,
+        proto="TCP",
+        src="10.0.0.5",
+        dst="10.0.0.1",
+        sport=1234,
+        dport=80,
+        tcp_flags="S",
+    )
     defaults.update(kwargs)
     return PacketRecord(**defaults)
 

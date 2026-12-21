@@ -8,8 +8,8 @@ behavior.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import os
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -104,14 +104,30 @@ def add_run_arguments(parser) -> None:
     parser.add_argument("--enable-ml", action="store_true", help="Enable the ML anomaly detector")
     parser.add_argument("--db-path", default="data/mini_ids.db", help="SQLite database path")
     parser.add_argument("--log-path", default="data/alerts.jsonl", help="JSONL alert log path")
-    parser.add_argument("--webhook-url", default=os.environ.get("MINI_IDS_WEBHOOK_URL"), help="Webhook URL for alerts")
-    parser.add_argument("--smtp-host", default=os.environ.get("MINI_IDS_SMTP_HOST"), help="SMTP host for email alerts")
-    parser.add_argument("--smtp-port", type=int, default=int(os.environ.get("MINI_IDS_SMTP_PORT", "587")))
+    parser.add_argument(
+        "--webhook-url",
+        default=os.environ.get("MINI_IDS_WEBHOOK_URL"),
+        help="Webhook URL for alerts",
+    )
+    parser.add_argument(
+        "--smtp-host",
+        default=os.environ.get("MINI_IDS_SMTP_HOST"),
+        help="SMTP host for email alerts",
+    )
+    parser.add_argument(
+        "--smtp-port", type=int, default=int(os.environ.get("MINI_IDS_SMTP_PORT", "587"))
+    )
     parser.add_argument("--smtp-user", default=os.environ.get("MINI_IDS_SMTP_USER"))
     parser.add_argument("--smtp-password", default=os.environ.get("MINI_IDS_SMTP_PASSWORD"))
     parser.add_argument("--email-from", default=os.environ.get("MINI_IDS_EMAIL_FROM"))
-    parser.add_argument("--email-to", default=os.environ.get("MINI_IDS_EMAIL_TO", ""), help="Comma-separated recipient list")
-    parser.add_argument("--no-console-alerts", action="store_true", help="Disable the console alert sink")
+    parser.add_argument(
+        "--email-to",
+        default=os.environ.get("MINI_IDS_EMAIL_TO", ""),
+        help="Comma-separated recipient list",
+    )
+    parser.add_argument(
+        "--no-console-alerts", action="store_true", help="Disable the console alert sink"
+    )
 
 
 def build_config(args) -> IDSConfig:

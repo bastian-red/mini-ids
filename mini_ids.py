@@ -26,7 +26,6 @@ from rules.matcher import RuleMatcher
 from rules.parser import parse_dir
 from storage.store import IDSStore
 
-
 _RETRAIN_HINT = "Train and checksum a fresh model with: python -m evals.run_detection"
 
 
@@ -88,7 +87,9 @@ def build_engine(
 def main(argv: Optional[list[str]] = None) -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(prog="mini_ids", description="mini-ids: lightweight IDS engine")
+    parser = argparse.ArgumentParser(
+        prog="mini_ids", description="mini-ids: lightweight IDS engine"
+    )
     add_run_arguments(parser)
     parser.add_argument("--pcap", default=None, help="Replay a pcap file instead of live capture")
     args = parser.parse_args(argv)
@@ -105,7 +106,9 @@ def main(argv: Optional[list[str]] = None) -> None:
 
     from engine.capture import LiveCapture
 
-    capture = LiveCapture(engine.process, iface=config.capture.iface, bpf_filter=config.capture.bpf_filter)
+    capture = LiveCapture(
+        engine.process, iface=config.capture.iface, bpf_filter=config.capture.bpf_filter
+    )
     capture.start()
     print(f"Sniffing on {config.capture.iface or 'default interface'}... Ctrl+C to stop")
     try:

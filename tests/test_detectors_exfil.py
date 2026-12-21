@@ -4,7 +4,17 @@ from detectors.exfil import ExfilDetector, shannon_entropy, split_domain
 
 
 def _query(qname, qtype="TXT", ts=0.0, src="10.0.0.5"):
-    return PacketRecord(no=0, ts=ts, length=60, proto="DNS", src=src, dst="10.0.0.53", dns_qr=0, dns_qname=qname, dns_qtype=qtype)
+    return PacketRecord(
+        no=0,
+        ts=ts,
+        length=60,
+        proto="DNS",
+        src=src,
+        dst="10.0.0.53",
+        dns_qr=0,
+        dns_qname=qname,
+        dns_qtype=qtype,
+    )
 
 
 def test_split_domain_takes_last_two_labels():
@@ -49,8 +59,10 @@ def test_subdomain_fanout_triggers_alert():
 
 def test_responses_are_ignored():
     detector = ExfilDetector()
-    alert = detector.observe(_query("anything.test", ts=0.0), now=0.0)
-    response = PacketRecord(no=0, ts=1.0, length=60, proto="DNS", dns_qr=1, dns_qname="anything.test")
+    assert detector.observe(_query("anything.test", ts=0.0), now=0.0) is None
+    response = PacketRecord(
+        no=0, ts=1.0, length=60, proto="DNS", dns_qr=1, dns_qname="anything.test"
+    )
     assert detector.observe(response, now=1.0) is None
 
 

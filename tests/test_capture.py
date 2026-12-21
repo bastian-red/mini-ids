@@ -47,7 +47,9 @@ def test_replay_pcap_respects_stop_flag(tmp_path):
     wrpcap(str(path), packets)
 
     seen = []
-    n = replay_pcap(str(path), seen.append, sleep_fn=lambda s: None, stop_flag=lambda: len(seen) >= 2)
+    n = replay_pcap(
+        str(path), seen.append, sleep_fn=lambda s: None, stop_flag=lambda: len(seen) >= 2
+    )
     assert n == 2
 
 

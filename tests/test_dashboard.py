@@ -21,7 +21,9 @@ def test_index_renders(tmp_path):
 
 def test_api_stats_reflects_store(tmp_path):
     dash, store = _make_app(tmp_path)
-    store.log_alert(Alert(kind="port_scan", severity="high", src="10.0.0.5", dst="", detail="d", ts=1.0))
+    store.log_alert(
+        Alert(kind="port_scan", severity="high", src="10.0.0.5", dst="", detail="d", ts=1.0)
+    )
     client = dash.app.test_client()
     resp = client.get("/api/stats")
     assert resp.status_code == 200
@@ -30,7 +32,9 @@ def test_api_stats_reflects_store(tmp_path):
 
 def test_api_alerts_returns_recent(tmp_path):
     dash, store = _make_app(tmp_path)
-    store.log_alert(Alert(kind="port_scan", severity="high", src="10.0.0.5", dst="", detail="d", ts=1.0))
+    store.log_alert(
+        Alert(kind="port_scan", severity="high", src="10.0.0.5", dst="", detail="d", ts=1.0)
+    )
     client = dash.app.test_client()
     resp = client.get("/api/alerts?limit=10")
     rows = resp.get_json()
@@ -43,7 +47,9 @@ def test_api_rules_lists_loaded_rules(tmp_path):
     client = dash.app.test_client()
     resp = client.get("/api/rules")
     rows = resp.get_json()
-    assert rows == [{"sid": 1000010, "msg": "NULL scan detected", "severity": "high", "proto": "tcp"}]
+    assert rows == [
+        {"sid": 1000010, "msg": "NULL scan detected", "severity": "high", "proto": "tcp"}
+    ]
 
 
 def test_on_alert_buffers_pending_alerts(tmp_path):

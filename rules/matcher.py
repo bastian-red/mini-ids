@@ -92,7 +92,9 @@ class RuleMatcher:
         self._last_fired: dict[tuple, float] = {}
 
     @classmethod
-    def from_dir(cls, rules_dir: str | Path, clock: Callable[[], float] = time.time) -> "RuleMatcher":
+    def from_dir(
+        cls, rules_dir: str | Path, clock: Callable[[], float] = time.time
+    ) -> "RuleMatcher":
         return cls(parse_dir(rules_dir), clock=clock)
 
     @classmethod
@@ -109,6 +111,8 @@ class RuleMatcher:
 
     def _check_threshold(self, rule: Rule, pkt: PacketRecord, now: float) -> bool:
         spec = rule.threshold
+        if spec is None:  # no threshold: every match alerts
+            return True
         track_val = pkt.src if spec.track == "by_src" else pkt.dst
         key = (rule.sid, track_val)
 

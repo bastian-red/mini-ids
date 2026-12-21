@@ -1,5 +1,7 @@
 # mini-ids
 
+[![CI](https://github.com/bastian-red/mini-ids/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/mini-ids/actions/workflows/ci.yml)
+
 A lightweight network intrusion detection system in Python + Scapy. It combines a Snort-lite signature rule engine, three behavioral detectors (port scan, brute force, DNS exfiltration/tunneling), and an optional unsupervised ML anomaly detector, all feeding one alert pipeline with console/log/webhook/email sinks and a live web dashboard.
 
 > **Scope and ethics.** This project is for **educational, defensive and offensive** security learning. Run the sniffer only against your own machines or networks, and run the offensive demo traffic in `offensive/` **only against lab targets you own or are explicitly authorized to test** - it refuses any target that isn't loopback, RFC1918-private, or link-local unless you pass `--i-understand-lab`. You are responsible for complying with the laws and policies that apply to you.

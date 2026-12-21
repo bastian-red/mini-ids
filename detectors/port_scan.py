@@ -28,7 +28,9 @@ def _classify(flags_list: list[str]) -> str:
 
 
 class PortScanDetector:
-    def __init__(self, config: Optional[PortScanConfig] = None, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, config: Optional[PortScanConfig] = None, clock: Callable[[], float] = time.time
+    ):
         self.cfg = config or PortScanConfig()
         self._clock = clock
         self._events: dict[str, deque] = defaultdict(deque)
@@ -56,4 +58,12 @@ class PortScanDetector:
 
         scan_type = _classify([e[2] for e in events])
         detail = f"{scan_type} scan: {len(distinct_ports)} distinct ports from {pkt.src} in {self.cfg.window_seconds:.0f}s"
-        return Alert(kind="port_scan", severity="high", src=pkt.src, dst="", detail=detail, ts=now, score=float(len(distinct_ports)))
+        return Alert(
+            kind="port_scan",
+            severity="high",
+            src=pkt.src,
+            dst="",
+            detail=detail,
+            ts=now,
+            score=float(len(distinct_ports)),
+        )
