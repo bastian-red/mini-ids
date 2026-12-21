@@ -1,7 +1,7 @@
 -r requirements.txt
 pytest==9.2.0
 responses==0.26.3
-playwright==1.66.0
+playwright==1.66.1
 # Lint and type checks (CI runs them too).
 ruff==0.17.8
 mypy==2.5.0
