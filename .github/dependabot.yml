@@ -15,3 +15,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # scikit-learn 1.10 and numpy 2.5 need Python 3.12; the floor here is 3.11.
+      - dependency-name: "scikit-learn"
+        versions: [">=1.10"]
+      - dependency-name: "numpy"
+        versions: [">=2.5"]
