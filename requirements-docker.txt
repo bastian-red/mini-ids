@@ -1,0 +1,3 @@
+# What the container adds to the runtime dependencies: a production server.
+-r requirements.txt
+gunicorn==27.0.1

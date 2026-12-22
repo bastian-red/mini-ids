@@ -21,3 +21,7 @@ updates:
         versions: [">=1.10"]
       - dependency-name: "numpy"
         versions: [">=2.5"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

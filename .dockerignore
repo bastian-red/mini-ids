@@ -1,0 +1,21 @@
+# Everything the image does not need, and everything that must not leave this machine.
+.git
+.github
+.githooks
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.env*
+docs
+assets
+tests
+data
+logs
+*.db
+*.mmdb
+storage/models
+Dockerfile
+compose.yaml

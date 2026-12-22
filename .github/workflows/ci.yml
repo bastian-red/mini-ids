@@ -17,3 +17,20 @@ jobs:
       extra-check: python -m evals.run_detection
   secrets:
     uses: bastian-red/ci-workflows/.github/workflows/gitleaks.yml@cd2bc3f3753c0db976121a293832de0d1182e7b2 # v1.2.0
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image and wait for its health check
+        run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: The dashboard and its Socket.IO endpoint answer
+        run: |
+          curl -fsS http://127.0.0.1:5000/ >/dev/null
+          curl -fsS 'http://127.0.0.1:5000/socket.io/?EIO=4&transport=polling' | grep -q '"sid"'
+          curl -fsS http://127.0.0.1:5000/api/alerts | grep -q port_scan
+      - name: Container logs
+        if: failure()
+        run: docker compose logs

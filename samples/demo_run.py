@@ -21,6 +21,7 @@ from scapy.layers.dns import DNS, DNSQR
 from scapy.layers.inet import IP, TCP, UDP
 from scapy.layers.l2 import Ether
 
+from core.models import Alert
 from detectors.brute_force import BruteForceDetector
 from detectors.exfil import ExfilDetector
 from detectors.port_scan import PortScanDetector
@@ -84,7 +85,7 @@ def main() -> None:
         store = IDSStore(db_path)
         flow_table = FlowTable(on_evict=store.log_flow)
 
-        alerts_seen = []
+        alerts_seen: list[Alert] = []
         engine = IDSEngine(
             rule_matcher=RuleMatcher(rules),
             flow_table=flow_table,

@@ -100,6 +100,24 @@ Add `--dashboard` to `sniff` or `replay` (default `http://127.0.0.1:5000`), or d
 | `cli.py attack port-scan` / `attack brute-force` | Sending raw SYNs generally needs root |
 | Dashboard, evals, tests | No |
 
+### Docker
+
+```bash
+docker compose up --build        # then open http://127.0.0.1:5000
+```
+
+The container replays the synthetic demo traffic through the full pipeline and serves the
+alerts it raised, as an unprivileged user with every capability dropped and the port
+published on loopback only. To replay your own capture, mount it and name it:
+
+```bash
+docker compose run --rm --service-ports -v "$PWD/my.pcap:/capture.pcap:ro" \
+  -e MINI_IDS_PCAP=/capture.pcap dashboard
+```
+
+Live sniffing needs `CAP_NET_RAW` and the host's interfaces, so it stays with the local
+install.
+
 ## Detection rules and heuristics
 
 | Category | Mechanism | Examples |
