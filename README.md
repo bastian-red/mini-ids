@@ -21,6 +21,30 @@ A lightweight network intrusion detection system in Python + Scapy. It combines 
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  nic["live interface<br/>(needs root)"] --> engine
+  pcap["pcap file"] --> engine
+  engine["IDSEngine.process()"] --> dissect["dissect<br/>PacketRecord"]
+  dissect --> flows["FlowTable"]
+  dissect --> rules["Snort-lite rules"]
+  dissect --> scan["port_scan"]
+  dissect --> brute["brute_force"]
+  dissect --> exfil["exfil"]
+  flows --> ml["ml_anomaly<br/>IsolationForest, opt-in"]
+  rules --> alert(["Alert"])
+  scan --> alert
+  brute --> alert
+  exfil --> alert
+  ml --> alert
+  flows -->|"on eviction"| store[("SQLite")]
+  alert --> store
+  alert --> dispatch["AlertDispatcher<br/>cooldown"]
+  alert --> dash["dashboard<br/>Socket.IO"]
+  dispatch --> sinks["console, JSONL,<br/>webhook, email"]
+  store --> dash
+```
+
 ```
 mini-ids/
 ├── mini_ids.py / cli.py     # engine assembly + argparse CLI (sniff/replay/rules/stats/attack)
@@ -57,6 +81,8 @@ Live capture needs `libpcap` on the host and typically root or `CAP_NET_RAW` (se
 ```bash
 python samples/demo_run.py
 ```
+
+![The demo raising four alerts: a SYN port scan, an SSH brute-force signature, the behavioral brute-force detector and a DNS-tunneling label](assets/demo.svg)
 
 Replays a synthetic packet stream (a port scan, an SSH brute-force burst, a DNS-tunneling attempt, and ordinary traffic) through the full pipeline and prints every alert - the fastest way to see mini-ids catch something with zero setup.
 
