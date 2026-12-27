@@ -13,6 +13,7 @@ jobs:
     uses: bastian-red/ci-workflows/.github/workflows/python-ci.yml@cd2bc3f3753c0db976121a293832de0d1182e7b2 # v1.2.0
     with:
       install: pip install -r requirements-dev.txt
+      python-versions: '["3.11", "3.12", "3.13", "3.14"]'
       mypy-targets: .
       extra-check: python -m evals.run_detection
   secrets:

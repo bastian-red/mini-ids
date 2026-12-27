@@ -25,3 +25,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # numpy 2.4 has no wheel for Python 3.15, and numpy is held at 2.4 above.
+      - dependency-name: "python"
+        versions: [">=3.15"]
